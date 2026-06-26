@@ -1,0 +1,25 @@
+{
+  "name": "Ironman 70.3 Monterrey — Luna",
+  "short_name": "IM70.3 Luna",
+  "description": "Plan de entrenamiento personalizado Ironman 70.3 Monterrey 2027",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "portrait-primary",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IM70.3 Luna">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Ironman 70.3 — Luna</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --ink:     #0d1117;
+  --paper:   #f5f3ef;
+  --water:   #1a6fad;
+  --water-lt:#e8f3fb;
+  --bike:    #c84b1a;
+  --bike-lt: #fdeee8;
+  --run:     #2d7d46;
+  --run-lt:  #e6f4ea;
+  --gold:    #e8a020;
+  --muted:   #6b7280;
+  --rule:    #ddd8d0;
+  --nav-h:   60px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 8px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── INSTALL BANNER ── */
+#install-banner {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  background: var(--gold);
+  color: var(--ink);
+  padding: 10px 16px;
+  z-index: 1000;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2);
+}
+#install-banner.visible { display: flex; }
+#install-banner button {
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#install-banner .dismiss {
+  background: transparent;
+  color: var(--ink);
+  font-size: 18px;
+  padding: 4px 8px;
+}
+
+/* ── HERO ── */
+.hero {
+  background: var(--ink);
+  color: #fff;
+  padding: 32px 20px 28px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 60px),
+    repeating-linear-gradient(0deg,  rgba(255,255,255,.03) 0 1px, transparent 1px 60px);
+}
+.hero-eyebrow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 10px; position: relative;
+}
+.hero h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 52px; font-weight: 900;
+  line-height: .92; text-transform: uppercase;
+  position: relative;
+}
+.hero h1 span { color: var(--gold); }
+.hero-sub {
+  margin-top: 12px; color: rgba(255,255,255,.55);
+  font-size: 12px; font-weight: 300; letter-spacing: .04em;
+  position: relative;
+}
+.hero-badges {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 18px; position: relative;
+}
+.badge {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 4px; padding: 4px 10px;
+  font-size: 12px; font-weight: 500;
+}
+.badge b { color: var(--gold); }
+
+/* ── DISTANCES ── */
+.distances {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--rule);
+}
+.dist-item {
+  padding: 16px 12px; border-right: 1px solid var(--rule);
+  display: flex; align-items: center; gap: 10px;
+}
+.dist-item:last-child { border-right: none; }
+.dist-icon { font-size: 20px; line-height: 1; }
+.dist-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 900; line-height: 1;
+}
+.dist-label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dist-item.swim .dist-num { color: var(--water); }
+.dist-item.bike .dist-num { color: var(--bike); }
+.dist-item.run  .dist-num { color: var(--run); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  background: var(--ink);
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  border-top: 1px solid rgba(255,255,255,.1);
+  z-index: 100;
+  padding-bottom: var(--safe-bottom);
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 3px; padding: 8px 4px;
+  background: none; border: none; cursor: pointer;
+  color: rgba(255,255,255,.4);
+  font-family: 'Inter', sans-serif;
+  font-size: 10px; font-weight: 500;
+  transition: color .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-btn .nav-icon { font-size: 20px; line-height: 1; }
+.nav-btn.active { color: var(--gold); }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── SECTION TITLES ── */
+.wrap { max-width: 600px; margin: 0 auto; padding: 0 16px; }
+.section-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em;
+  margin-bottom: 2px;
+}
+.section-meta {
+  font-size: 11px; color: var(--muted);
+  letter-spacing: .06em; text-transform: uppercase;
+  font-weight: 500; margin-bottom: 16px;
+}
+section { padding: 20px 0; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: none; }
+
+/* ── PROGRESS ── */
+.progress-hero {
+  background: var(--ink); color: #fff;
+  padding: 24px 20px; text-align: center;
+}
+.progress-ring-wrap {
+  display: flex; justify-content: center; margin: 16px 0;
+}
+.progress-ring { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 8; }
+.ring-fill { fill: none; stroke: var(--gold); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+.ring-label {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.ring-wrap { position: relative; display: inline-block; }
+.pct-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 36px; font-weight: 900; color: var(--gold); display: block;
+}
+.pct-label { font-size: 11px; color: rgba(255,255,255,.5); }
+.progress-subtitle { font-size: 13px; color: rgba(255,255,255,.6); margin-top: 4px; }
+
+/* ── PHASE PILLS ── */
+.phase-pills {
+  display: grid; grid-template-columns: repeat(2,1fr); gap: 10px;
+  padding: 16px;
+}
+.phase-pill {
+  border: 1px solid var(--rule); border-radius: 8px;
+  padding: 14px; background: #fff;
+}
+.phase-pill-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+}
+.phase-pill-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px; font-weight: 700; text-transform: uppercase;
+}
+.phase-pill-period { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.phase-pill-bar { height: 4px; background: var(--rule); border-radius: 2px; margin-top: 10px; }
+.phase-pill-fill { height: 100%; border-radius: 2px; transition: width .6s ease; }
+.p1-color { background: var(--water); }
+.p2-color { background: var(--run); }
+.p3-color { background: var(--bike); }
+.p4-color { background: var(--gold); }
+
+/* ── WEEKLY TRACKER ── */
+.week-selector {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: #fff;
+  border-bottom: 1px solid var(--rule);
+  position: sticky; top: 0; z-index: 10;
+}
+.week-selector button {
+  background: none; border: 1px solid var(--rule);
+  border-radius: 6px; padding: 6px 12px;
+  font-size: 13px; cursor: pointer;
+  color: var(--ink); font-family: 'Inter', sans-serif;
+}
+.week-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px; font-weight: 700; text-transform: uppercase;
+}
+.week-phase-tag {
+  font-size: 10px; color: var(--muted); text-align: center; margin-top: 1px;
+}
+
+.session-card {
+  margin: 0 16px 10px;
+  border: 1px solid var(--rule); border-radius: 10px;
+  background: #fff; overflow: hidden;
+  transition: opacity .2s;
+}
+.session-card.done { opacity: .6; }
+.session-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+}
+.session-check {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--rule); background: none;
+  cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; transition: all .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.session-check.checked { background: var(--run); border-color: var(--run); }
+.session-day {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700; text-transform: uppercase;
+  color: var(--muted); width: 32px; flex-shrink: 0;
+}
+.session-info { flex: 1; }
+.session-title { font-size: 14px; font-weight: 600; }
+.session-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.session-pill {
+  font-size: 11px; font-weight: 600; padding: 3px 8px;
+  border-radius: 20px; white-space: nowrap;
+}
+.sp-swim { background: var(--water-lt); color: var(--water); }
+.sp-bike { background: var(--bike-lt);  color: var(--bike); }
+.sp-run  { background: var(--run-lt);   color: var(--run); }
+.sp-rest { background: #f3f3f3; color: #888; }
+.sp-brick { background: #f0e8ff; color: #6b35c1; }
+
+.week-summary {
+  margin: 0 16px 16px;
+  padding: 12px 16px; border-radius: 8px;
+  background: var(--ink); color: #fff;
+  font-size: 13px;
+}
+.week-summary b { color: var(--gold); }
+
+/* ── PLAN PAGE ── */
+.phase-block { margin: 16px 16px 0; }
+.phase-block-header {
+  border-radius: 8px 8px 0 0; padding: 14px 16px;
+  background: var(--ink); color: #fff;
+}
+.phase-block-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 700; text-transform: uppercase;
+}
+.phase-block-period { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 2px; }
+.phase-block-body {
+  border: 1px solid var(--rule); border-top: none;
+  border-radius: 0 0 8px 8px; background: #fff;
+  overflow: hidden;
+}
+.plan-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 12px 16px; border-bottom: 1px solid var(--rule);
+}
+.plan-row:last-child { border-bottom: none; }
+.plan-day {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 13px; text-transform: uppercase;
+  width: 30px; flex-shrink: 0; padding-top: 2px; color: var(--muted);
+}
+.plan-content { flex: 1; }
+.plan-desc { font-size: 13px; margin-top: 4px; color: #444; line-height: 1.4; }
+.phase-goals { padding: 14px 16px; background: #fafafa; border-top: 1px solid var(--rule); }
+.phase-goals-title {
+  font-size: 10px; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+}
+.goal-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; border: 1px solid var(--rule);
+  border-radius: 20px; padding: 4px 10px;
+  font-size: 12px; margin: 3px 3px 3px 0;
+}
+
+/* ── TIPS PAGE ── */
+.tip-card {
+  margin: 0 16px 12px; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--rule); background: #fff;
+}
+.tip-header {
+  padding: 12px 16px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; font-size: 17px; text-transform: uppercase;
+  display: flex; align-items: center; gap: 8px;
+}
+.tip-body { padding: 12px 16px; font-size: 13px; line-height: 1.7; color: #444; }
+.tip-swim .tip-header { background: var(--water-lt); color: var(--water); }
+.tip-bike .tip-header { background: var(--bike-lt);  color: var(--bike); }
+.tip-run  .tip-header { background: var(--run-lt);   color: var(--run); }
+.tip-nutr .tip-header { background: #fef9e8; color: #b07a10; }
+.tip-tkd  .tip-header { background: #f3e8ff; color: #6b35c1; }
+
+.equip-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 16px; border-bottom: 1px solid var(--rule);
+}
+.equip-item:last-child { border-bottom: none; }
+.equip-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0; margin-top: 5px;
+}
+.eq-red    { background: #e74c3c; }
+.eq-yellow { background: #f39c12; }
+.eq-green  { background: #27ae60; }
+.equip-name { font-size: 14px; font-weight: 600; }
+.equip-when { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.equip-note { font-size: 12px; color: #555; margin-top: 4px; line-height: 1.4; }
+
+.course-callout {
+  margin: 16px; background: var(--ink); color: #fff;
+  border-radius: 8px; padding: 16px;
+  font-size: 13px; line-height: 1.7;
+}
+.course-callout strong { color: var(--gold); }
+
+/* ── PAGE HEADERS ── */
+.page-header {
+  background: var(--ink); color: #fff;
+  padding: 20px 16px 16px;
+}
+.page-header h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px; font-weight: 900; text-transform: uppercase;
+}
+.page-header p { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 4px; }
+
+.spacer-16 { height: 16px; }
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <span>📲 Instala la app en tu celular</span>
+  <div style="display:flex;gap:8px;">
+    <button id="install-btn">Instalar</button>
+    <button class="dismiss" id="dismiss-btn">✕</button>
+  </div>
+</div>
+
+<!-- HERO (visible en todas las páginas excepto las internas) -->
+<div id="hero-section">
+  <header class="hero">
+    <p class="hero-eyebrow">Plan de entrenamiento · Luna</p>
+    <h1>Ironman<br><span>70.3</span><br>Monterrey</h1>
+    <p class="hero-sub">Marzo 2027 · Parque Fundidora, NL</p>
+    <div class="hero-badges">
+      <span class="badge"><b>36</b> semanas</span>
+      <span class="badge"><b>5</b> días / semana</span>
+      <span class="badge">Principiante</span>
+      <span class="badge">Jul 2026 → Mar 2027</span>
+    </div>
+  </header>
+  <div class="distances">
+    <div class="dist-item swim"><div class="dist-icon">🏊</div><div><div class="dist-num">1.9km</div><div class="dist-label">Nado</div></div></div>
+    <div class="dist-item bike"><div class="dist-icon">🚴</div><div><div class="dist-num">90km</div><div class="dist-label">Ciclismo</div></div></div>
+    <div class="dist-item run"> <div class="dist-icon">🏃</div><div><div class="dist-num">21.1km</div><div class="dist-label">Carrera</div></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: PROGRESO ══════════════ -->
+<div id="page-progress" class="page active">
+  <div class="progress-hero">
+    <p style="font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;">Tu progreso general</p>
+    <div class="ring-wrap">
+      <svg class="progress-ring" width="120" height="120" viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="50"/>
+        <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="50"
+          stroke-dasharray="314"
+          stroke-dashoffset="314"/>
+      </svg>
+      <div class="ring-label">
+        <span class="pct-num" id="pct-num">0%</span>
+        <span class="pct-label">completado</span>
+      </div>
+    </div>
+    <p class="progress-subtitle" id="progress-subtitle">Semana actual: cargando…</p>
+  </div>
+
+  <div class="phase-pills">
+    <div class="phase-pill">
+      <div class="phase-pill-num">Fase 01</div>
+      <div class="phase-pill-name" style="color:var(--water)">Base</div>
+      <div class="phase-pill-period">Jul – Ago 2026 · 8 sem</div>
+      <div class="phase-pill-bar"><div class="phase-pill-fill p1-color" id="bar-p1" style="width:0%"></div></div>
+    </div>
+    <div class="phase-pill">
+      <div class="phase-pill-num">Fase 02</div>
+      <div class="phase-pill-name" style="color:var(--run)">Desarrollo</div>
+      <div class="phase-pill-period">Sep – Nov 2026 · 12 sem</div>
+      <div class="phase-pill-bar"><div class="phase-pill-fill p2-color" id="bar-p2" style="width:0%"></div></div>
+    </div>
+    <div class="phase-pill">
+      <div class="phase-pill-num">Fase 03</div>
+      <div class="phase-pill-name" style="color:var(--bike)">Específica</div>
+      <div class="phase-pill-period">Dic – Ene 2027 · 8 sem</div>
+      <div class="phase-pill-bar"><div class="phase-pill-fill p3-color" id="bar-p3" style="width:0%"></div></div>
+    </div>
+    <div class="phase-pill">
+      <div class="phase-pill-num">Fase 04</div>
+      <div class="phase-pill-name" style="color:var(--gold)">Taper</div>
+      <div class="phase-pill-period">Feb 2027 · 4 sem</div>
+      <div class="phase-pill-bar"><div class="phase-pill-fill p4-color" id="bar-p4" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div style="padding:0 16px 16px;">
+    <div style="background:#fff;border:1px solid var(--rule);border-radius:10px;padding:16px;">
+      <p style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Sesiones completadas</p>
+      <p style="font-family:'Barlow Condensed',sans-serif;font-size:40px;font-weight:900;line-height:1;"><span id="sessions-done">0</span><span style="font-size:20px;color:var(--muted);"> / <span id="sessions-total">0</span></span></p>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px;">en todas las semanas registradas</p>
+    </div>
+  </div>
+
+  <div class="course-callout">
+    <strong>El curso de Monterrey:</strong> Nado en canal artificial con aguas cálidas, ciclismo en circuito plano de 2 vueltas, y carrera a pie sobre el paseo del río. Ideal para debutantes — sin pendientes brutales.<br><br>
+    <strong>La regla de oro:</strong> Consistencia > Perfección. Una semana al 80% cada semana durante 36 semanas vale más que semanas perfectas aisladas.
+  </div>
+  <div class="spacer-16"></div>
+</div>
+
+<!-- ══════════════ PAGE: SEMANA ══════════════ -->
+<div id="page-week" class="page">
+  <div class="week-selector">
+    <button id="prev-week">← Ant</button>
+    <div style="text-align:center;">
+      <div class="week-label" id="week-label">Semana 1</div>
+      <div class="week-phase-tag" id="week-phase-tag">Fase 1 — Base</div>
+    </div>
+    <button id="next-week">Sig →</button>
+  </div>
+
+  <div class="spacer-16"></div>
+  <div id="sessions-container"></div>
+
+  <div class="week-summary" id="week-summary">
+    <b>Esta semana:</b> Técnica en los 3 deportes. Sin velocidad, pura consistencia.
+  </div>
+  <div class="spacer-16"></div>
+</div>
+
+<!-- ══════════════ PAGE: PLAN ══════════════ -->
+<div id="page-plan" class="page">
+  <div class="page-header">
+    <h2>Plan Completo</h2>
+    <p>4 fases · julio 2026 → marzo 2027</p>
+  </div>
+
+  <!-- FASE 1 -->
+  <div class="phase-block">
+    <div class="phase-block-header">
+      <div class="phase-block-name">01 — Base</div>
+      <div class="phase-block-period">Julio – Agosto 2026 · 8 semanas · Técnica y hábito</div>
+    </div>
+    <div class="phase-block-body">
+      <div class="plan-row"><div class="plan-day">Lun</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación</span><div class="plan-desc">30–40 min · técnica de brazada, respiración bilateral, posición horizontal</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mar</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo</span><div class="plan-desc">45 min · pedaleo suave, cadencia ~80–90 rpm</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mié</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera</span><div class="plan-desc">25–30 min · método run/walk si necesitas (3 min correr / 1 min caminar)</div></div></div>
+      <div class="plan-row"><div class="plan-day">Jue</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación</span><div class="plan-desc">35 min · series cortas 4×50m con 30 seg de descanso</div></div></div>
+      <div class="plan-row"><div class="plan-day">Vie</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo</span><div class="plan-desc">35–40 min · esfuerzo ligero, terreno plano</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sáb</div><div class="plan-content"><span class="session-pill sp-rest">🥋 Descanso</span><div class="plan-desc">Taekwondo / movilidad / descanso activo</div></div></div>
+      <div class="phase-goals">
+        <div class="phase-goals-title">Metas al final de la fase</div>
+        <span class="goal-chip">🎯 Nadar 400m sin parar</span>
+        <span class="goal-chip">🎯 Pedalear 45 min</span>
+        <span class="goal-chip">🎯 Trotar 25 min continuos</span>
+        <span class="goal-chip">🎯 Bici revisada</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="phase-block">
+    <div class="phase-block-header">
+      <div class="phase-block-name">02 — Desarrollo</div>
+      <div class="phase-block-period">Septiembre – Noviembre 2026 · 12 semanas · Volumen progresivo</div>
+    </div>
+    <div class="phase-block-body">
+      <div class="plan-row"><div class="plan-day">Lun</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación</span><div class="plan-desc">600m → 1,400m totales · regla del 10% semanal</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mar</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo</span><div class="plan-desc">60 min → 90 min · terreno variado</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mié</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera</span><div class="plan-desc">35 min → 55 min · incluye intervalos desde sem 6</div></div></div>
+      <div class="plan-row"><div class="plan-day">Jue</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Nado + Core</span><div class="plan-desc">700m nado + 20 min core y espalda baja</div></div></div>
+      <div class="plan-row"><div class="plan-day">Vie</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo largo</span><div class="plan-desc">75 min → 2 h · ritmo conversacional</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sáb</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera larga</span><div class="plan-desc">40 min → 80 min · +5 min cada 2 semanas</div></div></div>
+      <div class="plan-row"><div class="plan-day">Dom</div><div class="plan-content"><span class="session-pill sp-rest">Descanso total</span><div class="plan-desc">Obligatorio. El cuerpo mejora cuando descansa.</div></div></div>
+      <div class="phase-goals">
+        <div class="phase-goals-title">Metas al final de la fase</div>
+        <span class="goal-chip">🎯 Nadar 1.2 km continuos</span>
+        <span class="goal-chip">🎯 Pedalear 55 km</span>
+        <span class="goal-chip">🎯 Correr 14 km</span>
+        <span class="goal-chip">🎯 Primer brick workout</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="phase-block">
+    <div class="phase-block-header">
+      <div class="phase-block-name">03 — Específica</div>
+      <div class="phase-block-period">Diciembre 2026 – Enero 2027 · 8 semanas · Simulación de carrera</div>
+    </div>
+    <div class="phase-block-body">
+      <div class="plan-row"><div class="plan-day">Lun</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación</span><div class="plan-desc">60 min · 1,600–1,900m a ritmo de competencia</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mar</div><div class="plan-content"><span class="session-pill sp-run">🏃 Intervalos</span><div class="plan-desc">50 min · series 5 min fuerte / 3 min suave ×5</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mié</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo</span><div class="plan-desc">90 min · 40 min a ritmo de competencia dentro de la sesión</div></div></div>
+      <div class="plan-row"><div class="plan-day">Jue</div><div class="plan-content"><span class="session-pill sp-rest">Descanso / Movilidad</span><div class="plan-desc">Espuma de rodillo, estiramientos de cadera</div></div></div>
+      <div class="plan-row"><div class="plan-day">Vie</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación</span><div class="plan-desc">45 min · ritmo de salida y gestión del esfuerzo</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sáb</div><div class="plan-content"><span class="session-pill sp-brick">🧱 BRICK</span><div class="plan-desc">70–80 km bici → carrera inmediata de 10–12 km</div></div></div>
+      <div class="plan-row"><div class="plan-day">Dom</div><div class="plan-content"><span class="session-pill sp-run">🏃 Recuperación</span><div class="plan-desc">40 min trote muy suave</div></div></div>
+      <div class="phase-goals">
+        <div class="phase-goals-title">Metas al final de la fase</div>
+        <span class="goal-chip">🎯 Nadar 1.9 km sin parar</span>
+        <span class="goal-chip">🎯 Brick 80km + 12km</span>
+        <span class="goal-chip">🎯 T1 y T2 en &lt;3 min</span>
+        <span class="goal-chip">🎯 Nutrición definida</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 4 -->
+  <div class="phase-block">
+    <div class="phase-block-header">
+      <div class="phase-block-name">04 — Taper</div>
+      <div class="phase-block-period">Febrero 2027 · 4 semanas · Llegar fresco</div>
+    </div>
+    <div class="phase-block-body">
+      <div class="plan-row"><div class="plan-day">Sem 1</div><div class="plan-content"><span class="session-pill sp-run">−20% volumen</span><div class="plan-desc">Mantén intensidad, reduce distancias</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sem 2</div><div class="plan-content"><span class="session-pill sp-bike">−30% volumen</span><div class="plan-desc">Sesiones 30–40 min todo suave · un brick corto</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sem 3</div><div class="plan-content"><span class="session-pill sp-swim">−40% volumen</span><div class="plan-desc">Solo activación 20–25 min · enfócate en dormir bien</div></div></div>
+      <div class="plan-row"><div class="plan-day">Evento</div><div class="plan-content"><span class="session-pill sp-brick">🏁 IRONMAN</span><div class="plan-desc">Lun–Mié muy suave · Jue–Vie descanso · Sáb: ¡EVENTO!</div></div></div>
+    </div>
+  </div>
+  <div class="spacer-16"></div>
+</div>
+
+<!-- ══════════════ PAGE: CONSEJOS ══════════════ -->
+<div id="page-tips" class="page">
+  <div class="page-header">
+    <h2>Consejos y Equipo</h2>
+    <p>Específicos para principiante en triatlón</p>
+  </div>
+  <div class="spacer-16"></div>
+
+  <div class="tip-card tip-swim">
+    <div class="tip-header">🏊 Natación</div>
+    <div class="tip-body">Busca al menos 4–6 clases de técnica al inicio. La brazada eficiente te ahorra más energía que meses de fuerza. Foco en respiración bilateral y posición horizontal — si nadas "parada", gastas el doble. Es la disciplina que más tarda: <strong>no faltes a la alberca.</strong></div>
+  </div>
+
+  <div class="tip-card tip-bike">
+    <div class="tip-header">🚴 Ciclismo</div>
+    <div class="tip-body">Lleva tu bici a revisión antes de empezar (cadena, frenos, cambios, llantas). Si aguanta Fase 1 y 2, úsala. Para Fase 3 evalúa si necesitas mejorar. El casco es obligatorio en la carrera y en todos los entrenamientos de ruta.</div>
+  </div>
+
+  <div class="tip-card tip-run">
+    <div class="tip-header">🏃 Carrera</div>
+    <div class="tip-body">Vienes de taekwondo — ya tienes fuerza de pierna y cardio base. Empieza con run/walk y elimina caminatas gradualmente. Invierte en tenis de correr con análisis de pisada: es la prevención de lesiones más barata que existe.</div>
+  </div>
+
+  <div class="tip-card tip-tkd">
+    <div class="tip-header">🥋 Taekwondo</div>
+    <div class="tip-body">No lo abandones durante el plan. Te da cardio, fuerza de pierna, coordinación, disciplina mental y tolerancia al dolor. Todo eso se traduce directamente en triatlón. Cuenta como cross-training los días de descanso.</div>
+  </div>
+
+  <div class="tip-card tip-nutr">
+    <div class="tip-header">🍌 Nutrición</div>
+    <div class="tip-body">En sesiones de +60 min necesitas carbohidratos: plátano, CLIF Bloks, geles de energía. Hidrata mínimo 2.5L diarios en días de entrenamiento. <strong>Regla de oro: nunca pruebes comida nueva el día del evento.</strong> Lo que entrenaste, eso usas.</div>
+  </div>
+
+  <div class="spacer-16"></div>
+  <div style="padding:0 16px;margin-bottom:8px;">
+    <p style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Equipamiento por prioridad</p>
+  </div>
+  <div style="margin:0 16px;border:1px solid var(--rule);border-radius:10px;background:#fff;overflow:hidden;">
+    <div class="equip-item">
+      <div class="equip-dot eq-red"></div>
+      <div><div class="equip-name">Goggles de natación</div><div class="equip-when">🔴 Urgente — Julio</div><div class="equip-note">El canal de Monterrey es cristalino, pero igual los necesitas en entrenamiento.</div></div>
+    </div>
+    <div class="equip-item">
+      <div class="equip-dot eq-red"></div>
+      <div><div class="equip-name">Tenis de correr</div><div class="equip-when">🔴 Urgente — Julio</div><div class="equip-note">Con análisis de pisada si puedes. No entrenes con tenis de fútbol o casual.</div></div>
+    </div>
+    <div class="equip-item">
+      <div class="equip-dot eq-yellow"></div>
+      <div><div class="equip-name">Revisión de bici</div><div class="equip-when">🟡 Agosto — taller ciclista ~$200-400 MXN</div><div class="equip-note">Cadena, frenos, cambios, llanta, manivelas.</div></div>
+    </div>
+    <div class="equip-item">
+      <div class="equip-dot eq-yellow"></div>
+      <div><div class="equip-name">Casco de ciclismo</div><div class="equip-when">🟡 Agosto — obligatorio</div><div class="equip-note">En la carrera y en todos los entrenamientos de ruta.</div></div>
+    </div>
+    <div class="equip-item">
+      <div class="equip-dot eq-green"></div>
+      <div><div class="equip-name">Shorts con badana</div><div class="equip-when">🟢 Octubre</div><div class="equip-note">Salvan la vida en rodadas de +60 min. Los glúteos te lo agradecerán.</div></div>
+    </div>
+    <div class="equip-item">
+      <div class="equip-dot eq-green"></div>
+      <div><div class="equip-name">Bici de ruta</div><div class="equip-when">🟢 Diciembre 2026 si el presupuesto da</div><div class="equip-note">Solo si tu bici actual no aguanta la Fase 3.</div></div>
+    </div>
+  </div>
+  <div class="spacer-16"></div>
+</div>
+
+<!-- ══════════════ BOTTOM NAV ══════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="progress">
+    <span class="nav-icon">📊</span>Progreso
+  </button>
+  <button class="nav-btn" data-page="week">
+    <span class="nav-icon">📅</span>Semana
+  </button>
+  <button class="nav-btn" data-page="plan">
+    <span class="nav-icon">📋</span>Plan
+  </button>
+  <button class="nav-btn" data-page="tips">
+    <span class="nav-icon">💡</span>Consejos
+  </button>
+</nav>
+
+<script>
+// ── DATA ──
+const PLAN_START = new Date('2026-07-07'); // Primer lunes de julio
+const TOTAL_WEEKS = 36;
+
+const phases = [
+  { name: 'Base',       weeks: 8,  color: '#1a6fad', summary: 'Técnica en los 3 deportes. Sin velocidad, pura consistencia.' },
+  { name: 'Desarrollo', weeks: 12, color: '#2d7d46', summary: 'Volumen progresivo. Regla del 10% por semana. Semana de recuperación cada 4ª.' },
+  { name: 'Específica', weeks: 8,  color: '#c84b1a', summary: 'Brick workouts semanales. Ritmo de competencia. Practica transiciones.' },
+  { name: 'Taper',      weeks: 4,  color: '#e8a020', summary: 'Reducción progresiva. El entrenamiento ya está hecho — solo descansa.' },
+];
+
+function getPhaseForWeek(w) {
+  if (w <= 8)  return 0;
+  if (w <= 20) return 1;
+  if (w <= 28) return 2;
+  return 3;
+}
+
+function getSessionsForWeek(week) {
+  const ph = getPhaseForWeek(week);
+  if (ph === 0) return [
+    { day:'Lun', type:'swim', label:'Natación', detail:'30–40 min · técnica de brazada y respiración bilateral' },
+    { day:'Mar', type:'bike', label:'Ciclismo',  detail:'45 min · pedaleo suave, cadencia ~80 rpm' },
+    { day:'Mié', type:'run',  label:'Carrera',   detail:'25–30 min · run/walk si necesitas' },
+    { day:'Jue', type:'swim', label:'Natación',  detail:'35 min · series 4×50m con 30 seg descanso' },
+    { day:'Vie', type:'bike', label:'Ciclismo',  detail:'35–40 min · esfuerzo ligero' },
+    { day:'Sáb', type:'rest', label:'Descanso',  detail:'Taekwondo / movilidad / descanso activo' },
+  ];
+  if (ph === 1) {
+    const p = Math.min(week - 8, 12);
+    const swimM = 600 + p * 66;
+    const bikeM = 60 + p * 2;
+    const runM  = 35 + p * 1.5;
+    return [
+      { day:'Lun', type:'swim', label:'Natación',       detail:`~${Math.round(swimM)}m totales con series` },
+      { day:'Mar', type:'bike', label:'Ciclismo',        detail:`${Math.round(bikeM)} min · terreno variado` },
+      { day:'Mié', type:'run',  label:'Carrera',         detail:`${Math.round(runM)} min · incluye intervalos desde sem 6` },
+      { day:'Jue', type:'swim', label:'Nado + Core',     detail:'700m nado + 20 min core' },
+      { day:'Vie', type:'bike', label:'Ciclismo largo',  detail:`${Math.round(bikeM + 30)} min · ritmo conversacional` },
+      { day:'Sáb', type:'run',  label:'Carrera larga',   detail:`${Math.round(runM + 10)} min · +5 min cada 2 sem` },
+      { day:'Dom', type:'rest', label:'Descanso total',  detail:'Obligatorio. El cuerpo mejora al descansar.' },
+    ];
+  }
+  if (ph === 2) return [
+    { day:'Lun', type:'swim',  label:'Natación',         detail:'60 min · 1,600–1,900m a ritmo de competencia' },
+    { day:'Mar', type:'run',   label:'Intervalos',        detail:'50 min · series 5 min fuerte / 3 min suave ×5' },
+    { day:'Mié', type:'bike',  label:'Ciclismo',          detail:'90 min · 40 min a ritmo de competencia' },
+    { day:'Jue', type:'rest',  label:'Movilidad',         detail:'Espuma de rodillo, estiramientos de cadera' },
+    { day:'Vie', type:'swim',  label:'Natación',          detail:'45 min · ritmo de salida' },
+    { day:'Sáb', type:'brick', label:'🧱 BRICK',          detail:'70–80 km bici → carrera inmediata 10–12 km' },
+    { day:'Dom', type:'run',   label:'Recuperación',      detail:'40 min trote muy suave' },
+  ];
+  // Taper
+  const tapWeek = week - 28;
+  const vols = ['−20% volumen','−30% volumen','−40% volumen','¡EVENTO!'];
+  const descs = [
+    'Mantén intensidad, reduce distancias',
+    'Sesiones 30–40 min suave · brick corto',
+    'Solo activación 20–25 min por deporte',
+    'Lun–Mié suave · Jue–Vie descanso · Sáb: 🏁 IRONMAN',
+  ];
+  return [{ day:'Sem', type:'brick', label: vols[tapWeek-1] || '¡EVENTO!', detail: descs[tapWeek-1] || '' }];
+}
+
+// ── STATE ──
+let currentWeek = 1;
+
+function todayWeek() {
+  const now = new Date();
+  const diff = Math.floor((now - PLAN_START) / (7 * 24 * 60 * 60 * 1000));
+  return Math.max(1, Math.min(TOTAL_WEEKS, diff + 1));
+}
+
+// ── STORAGE ──
+function storageKey(week, idx) { return `im_w${week}_s${idx}`; }
+
+function isDone(week, idx) {
+  try { return localStorage.getItem(storageKey(week, idx)) === '1'; } catch { return false; }
+}
+function setDone(week, idx, val) {
+  try { localStorage.setItem(storageKey(week, idx), val ? '1' : '0'); } catch {}
+}
+
+// ── PROGRESS ──
+function calcProgress() {
+  let total = 0, done = 0;
+  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+    const sessions = getSessionsForWeek(w);
+    sessions.forEach((s, i) => {
+      if (s.type !== 'rest') { total++; if (isDone(w, i)) done++; }
+    });
+  }
+  return { total, done };
+}
+
+function updateProgress() {
+  const { total, done } = calcProgress();
+  const pct = total === 0 ? 0 : Math.round(done / total * 100);
+  const circumference = 314;
+  document.getElementById('ring-fill').style.strokeDashoffset =
+    circumference - (circumference * pct / 100);
+  document.getElementById('pct-num').textContent = pct + '%';
+  document.getElementById('sessions-done').textContent = done;
+  document.getElementById('sessions-total').textContent = total;
+
+  const tw = todayWeek();
+  const ph = getPhaseForWeek(tw);
+  document.getElementById('progress-subtitle').textContent =
+    `Semana ${tw} de ${TOTAL_WEEKS} · Fase ${ph+1}: ${phases[ph].name}`;
+
+  // Phase bars
+  const bounds = [[1,8],[9,20],[21,28],[29,36]];
+  ['p1','p2','p3','p4'].forEach((id, pi) => {
+    const [start, end] = bounds[pi];
+    let pd = 0, pt = 0;
+    for (let w = start; w <= end; w++) {
+      getSessionsForWeek(w).forEach((s, i) => {
+        if (s.type !== 'rest') { pt++; if (isDone(w, i)) pd++; }
+      });
+    }
+    document.getElementById('bar-' + id).style.width = (pt ? Math.round(pd/pt*100) : 0) + '%';
+  });
+}
+
+// ── WEEK VIEW ──
+function renderWeek(week) {
+  currentWeek = week;
+  const ph = getPhaseForWeek(week);
+  document.getElementById('week-label').textContent = `Semana ${week}`;
+  document.getElementById('week-phase-tag').textContent = `Fase ${ph+1} — ${phases[ph].name}`;
+  document.getElementById('week-summary').innerHTML = `<b>Esta semana:</b> ${phases[ph].summary}`;
+
+  const sessions = getSessionsForWeek(week);
+  const container = document.getElementById('sessions-container');
+  container.innerHTML = '';
+
+  sessions.forEach((s, i) => {
+    const done = isDone(week, i);
+    const pillClass = { swim:'sp-swim', bike:'sp-bike', run:'sp-run', rest:'sp-rest', brick:'sp-brick' }[s.type] || 'sp-rest';
+
+    const card = document.createElement('div');
+    card.className = 'session-card' + (done ? ' done' : '');
+    card.innerHTML = `
+      <div class="session-header">
+        <button class="session-check ${done?'checked':''}" data-week="${week}" data-idx="${i}">
+          ${done ? '✓' : ''}
+        </button>
+        <div class="session-day">${s.day}</div>
+        <div class="session-info">
+          <div class="session-title"><span class="session-pill ${pillClass}">${s.label}</span></div>
+          <div class="session-detail">${s.detail}</div>
+        </div>
+      </div>`;
+    container.appendChild(card);
+
+    card.querySelector('.session-check').addEventListener('click', function() {
+      const newDone = !isDone(week, i);
+      setDone(week, i, newDone);
+      this.classList.toggle('checked', newDone);
+      this.textContent = newDone ? '✓' : '';
+      card.classList.toggle('done', newDone);
+      updateProgress();
+    });
+  });
+
+  document.getElementById('prev-week').disabled = week <= 1;
+  document.getElementById('next-week').disabled = week >= TOTAL_WEEKS;
+}
+
+// ── NAV ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelector(`[data-page="${name}"]`).classList.add('active');
+
+  if (name === 'progress') updateProgress();
+  if (name === 'week') renderWeek(currentWeek);
+
+  // Show hero only on progress
+  document.getElementById('hero-section').style.display = name === 'progress' ? 'block' : 'none';
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => showPage(btn.dataset.page));
+});
+
+document.getElementById('prev-week').addEventListener('click', () => {
+  if (currentWeek > 1) renderWeek(currentWeek - 1);
+});
+document.getElementById('next-week').addEventListener('click', () => {
+  if (currentWeek < TOTAL_WEEKS) renderWeek(currentWeek + 1);
+});
+
+// ── PWA INSTALL ──
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('visible');
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('visible');
+});
+document.getElementById('dismiss-btn').addEventListener('click', () => {
+  document.getElementById('install-banner').classList.remove('visible');
+});
+
+// ── SERVICE WORKER ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+
+// ── INIT ──
+currentWeek = todayWeek();
+showPage('progress');
+</script>
+</body>
+</html>
