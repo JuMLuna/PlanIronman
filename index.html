@@ -145,7 +145,7 @@ body {
   position: fixed; bottom: 0; left: 0; right: 0;
   height: calc(var(--nav-h) + var(--safe-bottom));
   background: var(--ink);
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   align-items: center;
   border-top: 1px solid rgba(255,255,255,.1);
   z-index: 100;
@@ -153,15 +153,15 @@ body {
 }
 .nav-btn {
   display: flex; flex-direction: column; align-items: center;
-  gap: 3px; padding: 8px 4px;
+  gap: 3px; padding: 8px 2px;
   background: none; border: none; cursor: pointer;
   color: rgba(255,255,255,.4);
   font-family: 'Inter', sans-serif;
-  font-size: 10px; font-weight: 500;
+  font-size: 9px; font-weight: 500;
   transition: color .15s;
   -webkit-tap-highlight-color: transparent;
 }
-.nav-btn .nav-icon { font-size: 20px; line-height: 1; }
+.nav-btn .nav-icon { font-size: 18px; line-height: 1; }
 .nav-btn.active { color: var(--gold); }
 
 /* ── PAGES ── */
@@ -394,6 +394,43 @@ section:last-of-type { border-bottom: none; }
 .page-header p { font-size: 12px; color: rgba(255,255,255,.5); margin-top: 4px; }
 
 .spacer-16 { height: 16px; }
+
+/* ── GYM / COMIDAS FORMS ── */
+.field-input, .field-select {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid var(--rule); border-radius: 8px;
+  font-family: 'Inter', sans-serif; font-size: 13px;
+  background: #fff; color: var(--ink);
+}
+.field-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.field-row > * { flex: 1; }
+.btn-add {
+  background: var(--ink); color: #fff; border: none;
+  border-radius: 8px; padding: 0 18px;
+  font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13px;
+  cursor: pointer; flex: 0 0 auto;
+}
+.meal-row {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 16px 8px; padding: 10px 14px;
+  border: 1px solid var(--rule); border-radius: 8px; background: #fff;
+}
+.meal-type-tag {
+  font-size: 10px; font-weight: 600; padding: 3px 8px;
+  border-radius: 20px; background: #fef9e8; color: #b07a10;
+  white-space: nowrap; flex-shrink: 0;
+}
+.meal-text { flex: 1; font-size: 13px; color: #333; word-break: break-word; }
+.meal-del {
+  background: none; border: none; color: var(--muted);
+  font-size: 15px; cursor: pointer; padding: 4px; flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.empty-note { padding: 24px 16px; color: var(--muted); font-size: 13px; text-align: center; }
+.gym-group-title {
+  padding: 16px 16px 6px; font-size: 11px; font-weight: 600;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
 </style>
 </head>
 <body>
@@ -602,6 +639,57 @@ section:last-of-type { border-bottom: none; }
   <div class="spacer-16"></div>
 </div>
 
+<!-- ══════════════ PAGE: GYM ══════════════ -->
+<div id="page-gym" class="page">
+  <div class="page-header">
+    <h2>Rutina de Gym</h2>
+    <p>Fuerza complementaria · 2x por semana</p>
+  </div>
+  <div class="spacer-16"></div>
+  <div style="padding:0 16px;">
+    <div class="week-summary" style="margin:0;">
+      <b>Cuándo hacerla:</b> Ideal lunes y jueves, después de una sesión suave o de taekwondo. Nunca antes de un brick ni de un entrenamiento largo.
+    </div>
+  </div>
+  <p class="week-phase-tag" id="gym-week-label" style="text-align:center;margin-top:14px;"></p>
+
+  <p class="gym-group-title">Día A — Tren inferior + Core</p>
+  <div id="gym-day-A"></div>
+
+  <p class="gym-group-title">Día B — Tren superior + Estabilidad</p>
+  <div id="gym-day-B"></div>
+  <div class="spacer-16"></div>
+</div>
+
+<!-- ══════════════ PAGE: COMIDAS ══════════════ -->
+<div id="page-meals" class="page">
+  <div class="page-header">
+    <h2>Registro de Comidas</h2>
+    <p>Documenta lo que comes cada día</p>
+  </div>
+
+  <div style="padding:16px;">
+    <input type="date" id="meal-date" class="field-input" style="margin-bottom:10px;">
+    <div class="field-row">
+      <select id="meal-type" class="field-select">
+        <option>Desayuno</option>
+        <option>Comida</option>
+        <option>Cena</option>
+        <option>Snack</option>
+        <option>Antes de entrenar</option>
+        <option>Después de entrenar</option>
+      </select>
+    </div>
+    <div class="field-row" style="margin-bottom:0;">
+      <input type="text" id="meal-text-input" class="field-input" placeholder="¿Qué comiste?" maxlength="200">
+      <button id="meal-add-btn" class="btn-add">Agregar</button>
+    </div>
+  </div>
+
+  <div id="meals-container"></div>
+  <div class="spacer-16"></div>
+</div>
+
 <!-- ══════════════ PAGE: CONSEJOS ══════════════ -->
 <div id="page-tips" class="page">
   <div class="page-header">
@@ -676,6 +764,12 @@ section:last-of-type { border-bottom: none; }
   <button class="nav-btn" data-page="week">
     <span class="nav-icon">📅</span>Semana
   </button>
+  <button class="nav-btn" data-page="gym">
+    <span class="nav-icon">🏋️</span>Gym
+  </button>
+  <button class="nav-btn" data-page="meals">
+    <span class="nav-icon">🍽️</span>Comidas
+  </button>
   <button class="nav-btn" data-page="plan">
     <span class="nav-icon">📋</span>Plan
   </button>
@@ -748,6 +842,153 @@ function getSessionsForWeek(week) {
   ];
   return [{ day:'Sem', type:'brick', label: vols[tapWeek-1] || '¡EVENTO!', detail: descs[tapWeek-1] || '' }];
 }
+
+// ── GYM DATA ──
+const gymRoutine = [
+  { day:'A', name:'Sentadilla goblet',              detail:'3×12' },
+  { day:'A', name:'Zancadas caminando',              detail:'3×10 c/pierna' },
+  { day:'A', name:'Peso muerto rumano (mancuernas)', detail:'3×10' },
+  { day:'A', name:'Puente de glúteo',                detail:'3×15' },
+  { day:'A', name:'Plancha frontal',                 detail:'3×30–40 seg' },
+  { day:'A', name:'Pallof press (anti-rotación)',    detail:'3×10 c/lado' },
+  { day:'B', name:'Press banca o flexiones',         detail:'3×10–12' },
+  { day:'B', name:'Remo con mancuerna',              detail:'3×12 c/lado' },
+  { day:'B', name:'Press militar sentado',           detail:'3×10' },
+  { day:'B', name:'Jalón al pecho o dominadas asistidas', detail:'3×10' },
+  { day:'B', name:'Plancha lateral',                 detail:'3×20–30 seg c/lado' },
+  { day:'B', name:'Face pull (banda o polea)',       detail:'3×15' },
+];
+
+function gymKey(week, idx) { return `im_gym_w${week}_${idx}`; }
+function isGymDone(week, idx) {
+  try { return localStorage.getItem(gymKey(week, idx)) === '1'; } catch { return false; }
+}
+function setGymDone(week, idx, val) {
+  try { localStorage.setItem(gymKey(week, idx), val ? '1' : '0'); } catch {}
+}
+
+function renderGym() {
+  const week = todayWeek();
+  const ph = getPhaseForWeek(week);
+  document.getElementById('gym-week-label').textContent = `Semana ${week} · Fase ${ph+1} — ${phases[ph].name}`;
+
+  ['A', 'B'].forEach(dayKey => {
+    const container = document.getElementById('gym-day-' + dayKey);
+    container.innerHTML = '';
+    gymRoutine.forEach((ex, globalIdx) => {
+      if (ex.day !== dayKey) return;
+      const done = isGymDone(week, globalIdx);
+
+      const card = document.createElement('div');
+      card.className = 'session-card' + (done ? ' done' : '');
+
+      const header = document.createElement('div');
+      header.className = 'session-header';
+
+      const check = document.createElement('button');
+      check.className = 'session-check' + (done ? ' checked' : '');
+      check.textContent = done ? '✓' : '';
+      check.addEventListener('click', () => {
+        const newDone = !isGymDone(week, globalIdx);
+        setGymDone(week, globalIdx, newDone);
+        check.classList.toggle('checked', newDone);
+        check.textContent = newDone ? '✓' : '';
+        card.classList.toggle('done', newDone);
+      });
+
+      const info = document.createElement('div');
+      info.className = 'session-info';
+      const title = document.createElement('div');
+      title.className = 'session-title';
+      title.textContent = ex.name;
+      const detail = document.createElement('div');
+      detail.className = 'session-detail';
+      detail.textContent = ex.detail;
+      info.appendChild(title);
+      info.appendChild(detail);
+
+      header.appendChild(check);
+      header.appendChild(info);
+      card.appendChild(header);
+      container.appendChild(card);
+    });
+  });
+}
+
+// ── COMIDAS ──
+let currentMealDate = new Date().toISOString().slice(0, 10);
+
+function mealsKey(date) { return `im_meals_${date}`; }
+function getMeals(date) {
+  try { return JSON.parse(localStorage.getItem(mealsKey(date)) || '[]'); } catch { return []; }
+}
+function saveMeals(date, arr) {
+  try { localStorage.setItem(mealsKey(date), JSON.stringify(arr)); } catch {}
+}
+
+function renderMeals() {
+  document.getElementById('meal-date').value = currentMealDate;
+  const meals = getMeals(currentMealDate);
+  const container = document.getElementById('meals-container');
+  container.innerHTML = '';
+
+  if (meals.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-note';
+    empty.textContent = 'Sin comidas registradas este día.';
+    container.appendChild(empty);
+    return;
+  }
+
+  meals.forEach((m, i) => {
+    const row = document.createElement('div');
+    row.className = 'meal-row';
+
+    const tag = document.createElement('div');
+    tag.className = 'meal-type-tag';
+    tag.textContent = m.type;
+
+    const txt = document.createElement('div');
+    txt.className = 'meal-text';
+    txt.textContent = m.text;
+
+    const del = document.createElement('button');
+    del.className = 'meal-del';
+    del.textContent = '✕';
+    del.addEventListener('click', () => {
+      const arr = getMeals(currentMealDate);
+      arr.splice(i, 1);
+      saveMeals(currentMealDate, arr);
+      renderMeals();
+    });
+
+    row.appendChild(tag);
+    row.appendChild(txt);
+    row.appendChild(del);
+    container.appendChild(row);
+  });
+}
+
+document.getElementById('meal-date').addEventListener('change', e => {
+  currentMealDate = e.target.value || currentMealDate;
+  renderMeals();
+});
+
+document.getElementById('meal-add-btn').addEventListener('click', () => {
+  const type = document.getElementById('meal-type').value;
+  const textEl = document.getElementById('meal-text-input');
+  const text = textEl.value.trim();
+  if (!text) return;
+  const arr = getMeals(currentMealDate);
+  arr.push({ type, text });
+  saveMeals(currentMealDate, arr);
+  textEl.value = '';
+  renderMeals();
+});
+
+document.getElementById('meal-text-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('meal-add-btn').click();
+});
 
 // ── STATE ──
 let currentWeek = 1;
@@ -863,6 +1104,8 @@ function showPage(name) {
 
   if (name === 'progress') updateProgress();
   if (name === 'week') renderWeek(currentWeek);
+  if (name === 'gym') renderGym();
+  if (name === 'meals') renderMeals();
 
   // Show hero only on progress
   document.getElementById('hero-section').style.display = name === 'progress' ? 'block' : 'none';
