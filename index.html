@@ -820,8 +820,9 @@ section:last-of-type { border-bottom: none; }
 <div id="page-tips" class="page">
   <div class="page-header">
     <h2>Consejos y Equipo</h2>
-    <p>Específicos para principiante en triatlón</p>
+    <p id="tips-sub">Específicos para principiante en triatlón</p>
   </div>
+<div id="tips-monterrey">
   <div class="spacer-16"></div>
 
   <div class="tip-card tip-swim">
@@ -879,6 +880,58 @@ section:last-of-type { border-bottom: none; }
       <div><div class="equip-name">Bici de ruta</div><div class="equip-when">🟢 Diciembre 2026 si el presupuesto da</div><div class="equip-note">Solo si tu bici actual no aguanta la Fase 3.</div></div>
     </div>
   </div>
+</div><!-- /tips-monterrey -->
+<div id="tips-cabos" style="display:none;">
+  <div class="spacer-16"></div>
+
+  <div class="tip-card tip-swim">
+    <div class="tip-header">🏊 Natación — aguas abiertas</div>
+    <div class="tip-body">Ya nadas 1,000 m continuos: el trabajo rumbo a los 1,900 m de Los Cabos es extender y orientarte. Practica levantar la vista cada 6–8 brazadas (sighting) desde la semana 1 y mete aguas abiertas en el bloque Específico. <strong>No faltes a tus 2 sesiones por semana.</strong></div>
+  </div>
+
+  <div class="tip-card tip-bike">
+    <div class="tip-header">🚴 Ciclismo — y volar tu bici</div>
+    <div class="tip-body">Ya tienes bici de ruta: no hay que comprar ni rentar. Lo que sí hay que resolver es el traslado en avión — estuche o maleta especial de transporte y cargo de equipaje deportivo por tramo — y una afinación completa antes de abril. Casco obligatorio en carrera y en entrenamientos de ruta.</div>
+  </div>
+
+  <div class="tip-card tip-run">
+    <div class="tip-header">🏃 Carrera — después de la bici</div>
+    <div class="tip-body">Corres 10 km sin problema; el reto es correr 21.1 km tras 90 km de bici. Por eso el brick semanal desde Construcción y el trote corto al bajar, aunque las piernas se sientan raras: esa sensación es justo lo que se entrena.</div>
+  </div>
+
+  <div class="tip-card tip-nutr">
+    <div class="tip-header">🍌 Nutrición de carrera</div>
+    <div class="tip-body">Practica tu nutrición en los bricks largos, no el día de la carrera: carbohidratos e hidratación constantes en la bici para bajar a correr con energía. <strong>Regla de oro: nada nuevo el 11 de abril.</strong> Lo que entrenaste, eso usas.</div>
+  </div>
+
+  <div class="tip-card tip-tkd">
+    <div class="tip-header">⌚ Tu COROS PACE 4</div>
+    <div class="tip-body">Llega el 24 de diciembre. Desde ahí registra cada sesión y mándame tiempo, distancia y sensación del 1 al 10: con tus datos reales se calibra la semana siguiente, no con promedios.</div>
+  </div>
+
+  <div class="spacer-16"></div>
+  <div style="padding:0 16px;margin-bottom:8px;">
+    <p style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Equipamiento rumbo a Los Cabos</p>
+  </div>
+  <div style="margin:0 16px;border:1px solid var(--rule);border-radius:10px;background:#fff;overflow:hidden;">
+    <div class="equip-item">
+      <div class="equip-dot eq-red"></div>
+      <div><div class="equip-name">Maleta o estuche de bici</div><div class="equip-when">🔴 Resolver antes de comprar el vuelo</div><div class="equip-note">Comprada o prestada: sin ella la bici no vuela, y el cargo deportivo se confirma al reservar.</div></div>
+    </div>
+    <div class="equip-item">
+      <div class="equip-dot eq-yellow"></div>
+      <div><div class="equip-name">Afinación, llantas y refacciones</div><div class="equip-when">🟡 Marzo 2027</div><div class="equip-note">Cadena, frenos, cambios y llantas revisados antes del bloque Pico, no la semana de la carrera.</div></div>
+    </div>
+    <div class="equip-item">
+      <div class="equip-dot eq-yellow"></div>
+      <div><div class="equip-name">Nutrición de carrera probada</div><div class="equip-when">🟡 Desde Construcción</div><div class="equip-note">Geles o lo que uses, probados en bricks largos. Nada nuevo el día del evento.</div></div>
+    </div>
+    <div class="equip-item">
+      <div class="equip-dot eq-green"></div>
+      <div><div class="equip-name">Wetsuit</div><div class="equip-when">🟢 No es compra obligada</div><div class="equip-note">El agua ronda los 25 °C: la decisión se toma la mañana de la carrera, no ahora.</div></div>
+    </div>
+  </div>
+</div><!-- /tips-cabos -->
   <div class="spacer-16"></div>
 </div>
 
@@ -1106,6 +1159,11 @@ function applyPlanUI() {
   document.getElementById('plan-header-sub').textContent = p.planHeaderSub;
   document.getElementById('plan-monterrey').style.display = activePlan === 'monterrey' ? 'block' : 'none';
   document.getElementById('plan-cabos').style.display = activePlan === 'cabos' ? 'block' : 'none';
+  document.getElementById('tips-monterrey').style.display = activePlan === 'monterrey' ? 'block' : 'none';
+  document.getElementById('tips-cabos').style.display = activePlan === 'cabos' ? 'block' : 'none';
+  document.getElementById('tips-sub').textContent = activePlan === 'cabos'
+    ? 'Específicos para Los Cabos · 11 de abril de 2027'
+    : 'Específicos para principiante en triatlón';
   renderPhasePills();
 }
 
