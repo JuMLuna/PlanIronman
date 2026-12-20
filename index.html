@@ -431,6 +431,29 @@ section:last-of-type { border-bottom: none; }
   padding: 16px 16px 6px; font-size: 11px; font-weight: 600;
   letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
 }
+
+/* ── PLAN SELECTOR ── */
+.plan-selector {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  background: var(--ink); padding: 12px 16px 16px;
+}
+.plan-btn {
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 8px; padding: 10px 12px;
+  cursor: pointer; text-align: left;
+  font-family: 'Inter', sans-serif; color: #fff;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .15s, border-color .15s;
+}
+.plan-btn-name {
+  display: block;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 19px; font-weight: 700; text-transform: uppercase; line-height: 1.1;
+}
+.plan-btn-sub { display: block; font-size: 11px; color: rgba(255,255,255,.55); margin-top: 2px; }
+.plan-btn.active { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+.plan-btn.active .plan-btn-sub { color: rgba(13,17,23,.65); }
 </style>
 </head>
 <body>
@@ -448,9 +471,9 @@ section:last-of-type { border-bottom: none; }
 <div id="hero-section">
   <header class="hero">
     <p class="hero-eyebrow">Plan de entrenamiento · Luna</p>
-    <h1>Ironman<br><span>70.3</span><br>Monterrey</h1>
-    <p class="hero-sub">Marzo 2027 · Parque Fundidora, NL</p>
-    <div class="hero-badges">
+    <h1 id="hero-title">Ironman<br><span>70.3</span><br>Monterrey</h1>
+    <p class="hero-sub" id="hero-sub">Marzo 2027 · Parque Fundidora, NL</p>
+    <div class="hero-badges" id="hero-badges">
       <span class="badge"><b>36</b> semanas</span>
       <span class="badge"><b>5</b> días / semana</span>
       <span class="badge">Principiante</span>
@@ -462,6 +485,18 @@ section:last-of-type { border-bottom: none; }
     <div class="dist-item bike"><div class="dist-icon">🚴</div><div><div class="dist-num">90km</div><div class="dist-label">Ciclismo</div></div></div>
     <div class="dist-item run"> <div class="dist-icon">🏃</div><div><div class="dist-num">21.1km</div><div class="dist-label">Carrera</div></div></div>
   </div>
+</div>
+
+<!-- ══════════════ SELECTOR DE PLAN ══════════════ -->
+<div class="plan-selector" role="tablist" aria-label="Elige tu plan de entrenamiento">
+  <button class="plan-btn" data-plan="cabos">
+    <span class="plan-btn-name">Los Cabos</span>
+    <span class="plan-btn-sub">11 abr 2027 · 16 semanas</span>
+  </button>
+  <button class="plan-btn" data-plan="monterrey">
+    <span class="plan-btn-name">Monterrey</span>
+    <span class="plan-btn-sub">Mar 2027 · 36 semanas</span>
+  </button>
 </div>
 
 <!-- ══════════════ PAGE: PROGRESO ══════════════ -->
@@ -483,32 +518,7 @@ section:last-of-type { border-bottom: none; }
     <p class="progress-subtitle" id="progress-subtitle">Semana actual: cargando…</p>
   </div>
 
-  <div class="phase-pills">
-    <div class="phase-pill">
-      <div class="phase-pill-num">Fase 01</div>
-      <div class="phase-pill-name" style="color:var(--water)">Base</div>
-      <div class="phase-pill-period">Jul – Ago 2026 · 8 sem</div>
-      <div class="phase-pill-bar"><div class="phase-pill-fill p1-color" id="bar-p1" style="width:0%"></div></div>
-    </div>
-    <div class="phase-pill">
-      <div class="phase-pill-num">Fase 02</div>
-      <div class="phase-pill-name" style="color:var(--run)">Desarrollo</div>
-      <div class="phase-pill-period">Sep – Nov 2026 · 12 sem</div>
-      <div class="phase-pill-bar"><div class="phase-pill-fill p2-color" id="bar-p2" style="width:0%"></div></div>
-    </div>
-    <div class="phase-pill">
-      <div class="phase-pill-num">Fase 03</div>
-      <div class="phase-pill-name" style="color:var(--bike)">Específica</div>
-      <div class="phase-pill-period">Dic – Ene 2027 · 8 sem</div>
-      <div class="phase-pill-bar"><div class="phase-pill-fill p3-color" id="bar-p3" style="width:0%"></div></div>
-    </div>
-    <div class="phase-pill">
-      <div class="phase-pill-num">Fase 04</div>
-      <div class="phase-pill-name" style="color:var(--gold)">Taper</div>
-      <div class="phase-pill-period">Feb 2027 · 4 sem</div>
-      <div class="phase-pill-bar"><div class="phase-pill-fill p4-color" id="bar-p4" style="width:0%"></div></div>
-    </div>
-  </div>
+  <div class="phase-pills" id="phase-pills"></div>
 
   <div style="padding:0 16px 16px;">
     <div style="background:#fff;border:1px solid var(--rule);border-radius:10px;padding:16px;">
@@ -518,7 +528,7 @@ section:last-of-type { border-bottom: none; }
     </div>
   </div>
 
-  <div class="course-callout">
+  <div class="course-callout" id="course-callout">
     <strong>El curso de Monterrey:</strong> Nado en canal artificial con aguas cálidas, ciclismo en circuito plano de 2 vueltas, y carrera a pie sobre el paseo del río. Ideal para debutantes — sin pendientes brutales.<br><br>
     <strong>La regla de oro:</strong> Consistencia > Perfección. Una semana al 80% cada semana durante 36 semanas vale más que semanas perfectas aisladas.
   </div>
@@ -549,9 +559,10 @@ section:last-of-type { border-bottom: none; }
 <div id="page-plan" class="page">
   <div class="page-header">
     <h2>Plan Completo</h2>
-    <p>4 fases · julio 2026 → marzo 2027</p>
+    <p id="plan-header-sub">4 fases · julio 2026 → marzo 2027</p>
   </div>
 
+  <div id="plan-monterrey">
   <!-- FASE 1 -->
   <div class="phase-block">
     <div class="phase-block-header">
@@ -636,6 +647,121 @@ section:last-of-type { border-bottom: none; }
       <div class="plan-row"><div class="plan-day">Evento</div><div class="plan-content"><span class="session-pill sp-brick">🏁 IRONMAN</span><div class="plan-desc">Lun–Mié muy suave · Jue–Vie descanso · Sáb: ¡EVENTO!</div></div></div>
     </div>
   </div>
+  </div><!-- /plan-monterrey -->
+
+  <div id="plan-cabos" style="display:none;">
+  <!-- CABOS BLOQUE 1 -->
+  <div class="phase-block">
+    <div class="phase-block-header">
+      <div class="phase-block-name">01 — Base</div>
+      <div class="phase-block-period">21 dic 2026 – 17 ene 2027 · Semanas 1–4 · Ritmo cómodo, esfuerzo 3–5/10</div>
+    </div>
+    <div class="phase-block-body">
+      <div class="plan-row"><div class="plan-day">Lun</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera</span><div class="plan-desc">40–45 min fácil + aceleraciones cortas al final</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mar</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo</span><div class="plan-desc">1 h – 1 h 05 fácil · cadencia 85–95 rpm</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mié</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación + fuerza</span><div class="plan-desc">1,400–1,600 m con series y sighting + fuerza 20 min</div></div></div>
+      <div class="plan-row"><div class="plan-day">Jue</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación</span><div class="plan-desc">1,400–1,700 m continuo a ritmo cómodo (desde sem 2)</div></div></div>
+      <div class="plan-row"><div class="plan-day">Vie</div><div class="plan-content"><span class="session-pill sp-rest">Descanso</span><div class="plan-desc">Movilidad suave si quieres</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sáb</div><div class="plan-content"><span class="session-pill sp-brick">🧱 Bici + trote</span><div class="plan-desc">1 h 45 – 2 h 30 fácil comiendo e hidratándote + trote 10–15 min al bajar</div></div></div>
+      <div class="plan-row"><div class="plan-day">Dom</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera larga</span><div class="plan-desc">50 min – 1 h 10 suave</div></div></div>
+      <div class="phase-goals">
+        <div class="phase-goals-title">Metas al final del bloque</div>
+        <span class="goal-chip">🎯 Semana 4 de descarga</span>
+        <span class="goal-chip">🎯 Nadar 1,700 m</span>
+        <span class="goal-chip">🎯 Bici larga 2 h 30</span>
+        <span class="goal-chip">🎯 COROS en uso</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABOS BLOQUE 2 -->
+  <div class="phase-block">
+    <div class="phase-block-header">
+      <div class="phase-block-name">02 — Construcción</div>
+      <div class="phase-block-period">18 ene – 14 feb 2027 · Semanas 5–8 · Volumen e intervalos</div>
+    </div>
+    <div class="phase-block-body">
+      <div class="plan-row"><div class="plan-day">Lun</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera de calidad</span><div class="plan-desc">45–50 min con intervalos o tempo</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mar</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo</span><div class="plan-desc">1 h 10 – 1 h 20 con bloques a ritmo fuerte controlado</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mié</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación + fuerza</span><div class="plan-desc">1,600–1,900 m con series + fuerza 20 min</div></div></div>
+      <div class="plan-row"><div class="plan-day">Jue</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación</span><div class="plan-desc">1,600–2,000 m continuo con sighting</div></div></div>
+      <div class="plan-row"><div class="plan-day">Vie</div><div class="plan-content"><span class="session-pill sp-rest">Descanso</span><div class="plan-desc">Movilidad suave si quieres</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sáb</div><div class="plan-content"><span class="session-pill sp-brick">🧱 Brick</span><div class="plan-desc">2 h – 3 h bici practicando nutrición + trote 15–20 min</div></div></div>
+      <div class="plan-row"><div class="plan-day">Dom</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera larga</span><div class="plan-desc">1 h – 1 h 30 suave</div></div></div>
+      <div class="phase-goals">
+        <div class="phase-goals-title">Metas al final del bloque</div>
+        <span class="goal-chip">🎯 Semana 8 de descarga</span>
+        <span class="goal-chip">🎯 Nadar 2,000 m</span>
+        <span class="goal-chip">🎯 Brick 3 h + 20 min</span>
+        <span class="goal-chip">🎯 Nutrición en bici probada</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABOS BLOQUE 3 -->
+  <div class="phase-block">
+    <div class="phase-block-header">
+      <div class="phase-block-name">03 — Específico</div>
+      <div class="phase-block-period">15 feb – 14 mar 2027 · Semanas 9–12 · Transiciones, nutrición y aguas abiertas</div>
+    </div>
+    <div class="phase-block-body">
+      <div class="plan-row"><div class="plan-day">Lun</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera de calidad</span><div class="plan-desc">50–55 min intervalos o tempo a ritmo de carrera</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mar</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo</span><div class="plan-desc">1 h 20 – 1 h 30 con bloques a ritmo de competencia</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mié</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación + fuerza</span><div class="plan-desc">1,800–2,200 m con series + fuerza 20 min</div></div></div>
+      <div class="plan-row"><div class="plan-day">Jue</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Aguas abiertas</span><div class="plan-desc">1,900–2,300 m continuo · aguas abiertas cuando puedas</div></div></div>
+      <div class="plan-row"><div class="plan-day">Vie</div><div class="plan-content"><span class="session-pill sp-rest">Descanso</span><div class="plan-desc">Movilidad suave si quieres</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sáb</div><div class="plan-content"><span class="session-pill sp-brick">🧱 Brick</span><div class="plan-desc">2 h 15 – 3 h 30 bici a ritmo de carrera + trote 15–25 min · practica la T2</div></div></div>
+      <div class="plan-row"><div class="plan-day">Dom</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera larga</span><div class="plan-desc">1 h 10 – 1 h 50 suave</div></div></div>
+      <div class="phase-goals">
+        <div class="phase-goals-title">Metas al final del bloque</div>
+        <span class="goal-chip">🎯 Semana 12 de descarga</span>
+        <span class="goal-chip">🎯 Sesiones de 2,200–2,500 m</span>
+        <span class="goal-chip">🎯 Bici de 90 km</span>
+        <span class="goal-chip">🎯 T1 y T2 practicadas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABOS BLOQUE 4 -->
+  <div class="phase-block">
+    <div class="phase-block-header">
+      <div class="phase-block-name">04 — Pico</div>
+      <div class="phase-block-period">15 mar – 4 abr 2027 · Semanas 13–15 · Simulación 70.3 recortada</div>
+    </div>
+    <div class="phase-block-body">
+      <div class="plan-row"><div class="plan-day">Lun</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera de calidad</span><div class="plan-desc">40–55 min a ritmo de carrera</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mar</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo</span><div class="plan-desc">1 h – 1 h 30 con bloques a ritmo de competencia</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mié</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación</span><div class="plan-desc">2,000–2,400 m · fuerza solo semanas 13–14</div></div></div>
+      <div class="plan-row"><div class="plan-day">Jue</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Aguas abiertas</span><div class="plan-desc">1,900–2,500 m continuo</div></div></div>
+      <div class="plan-row"><div class="plan-day">Vie</div><div class="plan-content"><span class="session-pill sp-rest">Descanso</span><div class="plan-desc">Movilidad suave si quieres</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sáb</div><div class="plan-content"><span class="session-pill sp-brick">🧱 Brick / Simulación</span><div class="plan-desc">Brick grande sem 13–14 · sem 15: simulación recortada 1.9 km + 70 km + 14 km</div></div></div>
+      <div class="plan-row"><div class="plan-day">Dom</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera larga</span><div class="plan-desc">45 min – 1 h 45 según la semana</div></div></div>
+      <div class="phase-goals">
+        <div class="phase-goals-title">Metas al final del bloque</div>
+        <span class="goal-chip">🎯 Simulación completada</span>
+        <span class="goal-chip">🎯 Nutrición de carrera definida</span>
+        <span class="goal-chip">🎯 Equipo probado</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CABOS BLOQUE 5 -->
+  <div class="phase-block">
+    <div class="phase-block-header">
+      <div class="phase-block-name">05 — Taper</div>
+      <div class="phase-block-period">5 – 11 abr 2027 · Semana 16 · Llegar fresco</div>
+    </div>
+    <div class="phase-block-body">
+      <div class="plan-row"><div class="plan-day">Lun</div><div class="plan-content"><span class="session-pill sp-run">🏃 Carrera</span><div class="plan-desc">30 min muy suave + 4 aceleraciones de 20 seg</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mar</div><div class="plan-content"><span class="session-pill sp-bike">🚴 Ciclismo</span><div class="plan-desc">45 min suave · revisa la bici</div></div></div>
+      <div class="plan-row"><div class="plan-day">Mié</div><div class="plan-content"><span class="session-pill sp-swim">🏊 Natación</span><div class="plan-desc">1,000 m suave · técnica y sighting</div></div></div>
+      <div class="plan-row"><div class="plan-day">Jue</div><div class="plan-content"><span class="session-pill sp-rest">Descanso</span><div class="plan-desc">Prepara maleta y equipo</div></div></div>
+      <div class="plan-row"><div class="plan-day">Vie</div><div class="plan-content"><span class="session-pill sp-rest">✈️ Viaje</span><div class="plan-desc">Viaje a Los Cabos · descanso e hidratación</div></div></div>
+      <div class="plan-row"><div class="plan-day">Sáb</div><div class="plan-content"><span class="session-pill sp-rest">📋 Check-in</span><div class="plan-desc">Check-in y entrega de bici · trote 15 min suave opcional</div></div></div>
+      <div class="plan-row"><div class="plan-day">Dom</div><div class="plan-content"><span class="session-pill sp-brick">🏁 IRONMAN 70.3</span><div class="plan-desc">1.9 km nado · 90 km bici · 21.1 km carrera</div></div></div>
+    </div>
+  </div>
+  </div><!-- /plan-cabos -->
   <div class="spacer-16"></div>
 </div>
 
@@ -791,13 +917,14 @@ const phases = [
 ];
 
 function getPhaseForWeek(w) {
-  if (w <= 8)  return 0;
-  if (w <= 20) return 1;
-  if (w <= 28) return 2;
-  return 3;
+  const bounds = plan().bounds;
+  for (let i = 0; i < bounds.length; i++) {
+    if (w >= bounds[i][0] && w <= bounds[i][1]) return i;
+  }
+  return bounds.length - 1;
 }
 
-function getSessionsForWeek(week) {
+function getSessionsMonterrey(week) {
   const ph = getPhaseForWeek(week);
   if (ph === 0) return [
     { day:'Lun', type:'swim', label:'Natación', detail:'30–40 min · técnica de brazada y respiración bilateral' },
@@ -843,6 +970,157 @@ function getSessionsForWeek(week) {
   return [{ day:'Sem', type:'brick', label: vols[tapWeek-1] || '¡EVENTO!', detail: descs[tapWeek-1] || '' }];
 }
 
+
+// ── PLANES (Monterrey y Los Cabos en la misma app) ──
+// Monterrey conserva sus claves de localStorage originales (im_w…, im_gym_w…);
+// Los Cabos usa claves propias (im_cabos_w…, im_cabos_gym_w…) para no mezclar progreso.
+const PLANS = {
+  monterrey: {
+    id: 'monterrey',
+    start: PLAN_START,
+    totalWeeks: TOTAL_WEEKS,
+    raceDate: null, // Marzo 2027, sin día exacto en la app
+    phases: phases,
+    bounds: [[1,8],[9,20],[21,28],[29,36]],
+    phasePeriods: ['Jul – Ago 2026 · 8 sem','Sep – Nov 2026 · 12 sem','Dic – Ene 2027 · 8 sem','Feb 2027 · 4 sem'],
+    keyPrefix: '',
+    heroTitle: 'Ironman<br><span>70.3</span><br>Monterrey',
+    heroSub: 'Marzo 2027 · Parque Fundidora, NL',
+    heroBadges: '<span class="badge"><b>36</b> semanas</span><span class="badge"><b>5</b> días / semana</span><span class="badge">Principiante</span><span class="badge">Jul 2026 → Mar 2027</span>',
+    planHeaderSub: '4 fases · julio 2026 → marzo 2027',
+    callout: '<strong>El curso de Monterrey:</strong> Nado en canal artificial con aguas cálidas, ciclismo en circuito plano de 2 vueltas, y carrera a pie sobre el paseo del río. Ideal para debutantes — sin pendientes brutales.<br><br><strong>La regla de oro:</strong> Consistencia > Perfección. Una semana al 80% cada semana durante 36 semanas vale más que semanas perfectas aisladas.',
+  },
+  cabos: {
+    id: 'cabos',
+    start: new Date(2026, 11, 21), // Lunes 21 dic 2026
+    totalWeeks: 16,
+    raceDate: new Date(2027, 3, 11), // Domingo 11 abr 2027
+    phases: [
+      { name: 'Base',         weeks: 4, color: '#1a6fad', summary: 'Ritmo cómodo, esfuerzo 3–5/10. Semana 4 de descarga.' },
+      { name: 'Construcción', weeks: 4, color: '#2d7d46', summary: 'Volumen e intervalos. Brick semanal y nutrición en la bici. Semana 8 de descarga.' },
+      { name: 'Específico',   weeks: 4, color: '#c84b1a', summary: 'Transiciones, nutrición de carrera y aguas abiertas. Semana 12 de descarga.' },
+      { name: 'Pico',         weeks: 3, color: '#6b35c1', summary: 'Bricks grandes y simulación 70.3 recortada en la semana 15.' },
+      { name: 'Taper',        weeks: 1, color: '#e8a020', summary: 'Llegar fresco: viaje el viernes, check-in el sábado, carrera el domingo 11.' },
+    ],
+    bounds: [[1,4],[5,8],[9,12],[13,15],[16,16]],
+    phasePeriods: ['21 dic – 17 ene · 4 sem','18 ene – 14 feb · 4 sem','15 feb – 14 mar · 4 sem','15 mar – 4 abr · 3 sem','5 – 11 abr · 1 sem'],
+    keyPrefix: 'cabos_',
+    heroTitle: 'Ironman<br><span>70.3</span><br>Los Cabos',
+    heroSub: '11 de abril de 2027 · Los Cabos, BCS',
+    heroBadges: '<span class="badge"><b>16</b> semanas</span><span class="badge"><b>6</b> días / semana</span><span class="badge">Base sólida</span><span class="badge">Dic 2026 → Abr 2027</span>',
+    planHeaderSub: '5 bloques · 21 dic 2026 → 11 abr 2027',
+    callout: '<strong>El curso de Los Cabos:</strong> Nado de 1.9 km en aguas abiertas, 90 km de bici y 21.1 km corriendo. Por eso el bloque Específico mete aguas abiertas, transiciones y nutrición en la bici.<br><br><strong>Tu base:</strong> ya nadas 1,000 m continuos, corres 10 km y ruedas 50 km sin problema. El plan construye sobre eso, con semana de descarga cada 4.',
+  },
+};
+
+let activePlan = 'cabos';
+try {
+  const savedPlan = localStorage.getItem('im_active_plan');
+  if (savedPlan && PLANS[savedPlan]) activePlan = savedPlan;
+} catch {}
+
+function plan() { return PLANS[activePlan]; }
+
+function getSessionsForWeek(week) {
+  return activePlan === 'cabos' ? getSessionsCabos(week) : getSessionsMonterrey(week);
+}
+
+// Sesiones Los Cabos: semana 1 y 16 exactas; semanas 2–15 por plantilla con progresión.
+function getSessionsCabos(week) {
+  if (week === 1) return [
+    { day:'Lun', type:'run',   label:'Carrera',        detail:'40 min fácil + 4 aceleraciones de 20 seg al final' },
+    { day:'Mar', type:'bike',  label:'Ciclismo',       detail:'1 h fácil · cadencia 85–95 rpm' },
+    { day:'Mié', type:'swim',  label:'Natación + fuerza', detail:'1,400 m: 200 suaves + 4×100 ritmo cómodo (descanso 20 seg) + 600 continuos levantando la vista cada 6–8 brazadas + 200 suaves · + fuerza 20 min' },
+    { day:'Jue', type:'rest',  label:'Descanso',       detail:'Llega tu COROS PACE 4 🎉' },
+    { day:'Vie', type:'rest',  label:'Descanso',       detail:'Navidad 🎄' },
+    { day:'Sáb', type:'brick', label:'🧱 Bici + trote', detail:'2 h bici fácil comiendo e hidratándote + trote 15 min al bajar' },
+    { day:'Dom', type:'run',   label:'Carrera larga',  detail:'1 h suave (~10 km cómodos)' },
+  ];
+  if (week === 16) return [
+    { day:'Lun', type:'run',   label:'Carrera',        detail:'30 min muy suave + 4 aceleraciones de 20 seg' },
+    { day:'Mar', type:'bike',  label:'Ciclismo',       detail:'45 min suave · cadencia alta, revisa la bici' },
+    { day:'Mié', type:'swim',  label:'Natación',       detail:'1,000 m suave · técnica y sighting' },
+    { day:'Jue', type:'rest',  label:'Descanso',       detail:'Prepara maleta y equipo' },
+    { day:'Vie', type:'rest',  label:'✈️ Viaje',       detail:'Viaje a Los Cabos · descanso e hidratación' },
+    { day:'Sáb', type:'rest',  label:'📋 Check-in',    detail:'Check-in y entrega de bici · trote 15 min suave opcional' },
+    { day:'Dom', type:'brick', label:'🏁 IRONMAN 70.3', detail:'1.9 km nado · 90 km bici · 21.1 km carrera. ¡A disfrutarlo!' },
+  ];
+
+  const descarga = (week === 4 || week === 8 || week === 12);
+  const swimWed = {2:1500,3:1600,4:1400,5:1700,6:1800,7:1900,8:1600,9:2000,10:2100,11:2200,12:1800,13:2300,14:2400,15:2000}[week];
+  const swimThu = {2:1500,3:1700,4:1400,5:1800,6:1900,7:2000,8:1600,9:2100,10:2200,11:2300,12:1900,13:2400,14:2500,15:1900}[week];
+  const runMon  = {2:'40 min fartlek suave',3:'45 min fácil + aceleraciones',4:'35 min fácil',5:'45 min con intervalos cortos',6:'50 min intervalos',7:'50 min tempo',8:'40 min fácil',9:'50 min intervalos',10:'55 min tempo',11:'55 min a ritmo de carrera',12:'40 min fácil',13:'55 min a ritmo de carrera',14:'50 min tempo',15:'40 min fácil + aceleraciones'}[week];
+  const bikeTue = {2:'1 h fácil · cadencia 85–95 rpm',3:'1 h 05 fácil · cadencia 85–95 rpm',4:'50 min muy suave',5:'1 h 10 con 3×6 min fuerte controlado',6:'1 h 15 con 4×6 min fuerte controlado',7:'1 h 20 con 2×12 min a ritmo de carrera',8:'1 h suave',9:'1 h 20 con 2×15 min a ritmo de competencia',10:'1 h 25 con 3×12 min a ritmo de competencia',11:'1 h 30 con 2×20 min a ritmo de competencia',12:'1 h 05 suave',13:'1 h 25 con 2×15 min a ritmo de competencia',14:'1 h 30 con 2×20 min a ritmo de competencia',15:'1 h suave · cadencia alta'}[week];
+  const brickSat = {2:'2 h 15 bici fácil + trote 15 min',3:'2 h 30 bici fácil + trote 15 min',4:'1 h 45 bici suave + trote 10 min',5:'2 h 30 bici + trote 20 min · practica nutrición',6:'2 h 45 bici + trote 20 min · practica nutrición',7:'3 h bici + trote 20 min · nutrición de carrera',8:'2 h bici suave + trote 15 min',9:'3 h bici a ritmo de carrera + trote 20 min · practica la T2',10:'3 h 15 bici + trote 25 min · nutrición de carrera',11:'3 h 30 bici (~90 km) + trote 25 min · practica la T2',12:'2 h 15 bici suave + trote 15 min',13:'3 h 30 bici + trote 25 min · todo como en carrera',14:'3 h 45 bici + trote 30 min · brick grande, todo como en carrera',15:'SIMULACIÓN recortada: 1.9 km nado + 70 km bici + 14 km carrera, con transiciones y nutrición de carrera'}[week];
+  const runSun  = {2:'1 h 05 suave',3:'1 h 10 suave',4:'50 min suave',5:'1 h 15 suave',6:'1 h 20 suave',7:'1 h 30 suave',8:'1 h suave',9:'1 h 30 suave',10:'1 h 40 suave',11:'1 h 50 suave',12:'1 h 10 suave',13:'1 h 45 suave',14:'1 h 30 suave',15:'45 min muy suave'}[week];
+
+  const thuLabel = week >= 9 ? 'Aguas abiertas' : 'Natación';
+  const thuDetail = week >= 9
+    ? `${swimThu.toLocaleString('es-MX')} m continuo · aguas abiertas cuando puedas, con sighting`
+    : `${swimThu.toLocaleString('es-MX')} m continuo a ritmo cómodo, levantando la vista cada 6–8 brazadas`;
+  const wedDetail = week === 15
+    ? `${swimWed.toLocaleString('es-MX')} m suave con series cortas · sin fuerza esta semana`
+    : `${swimWed.toLocaleString('es-MX')} m con series + fuerza 20 min`;
+
+  return [
+    { day:'Lun', type:'run',   label:'Carrera',           detail: runMon + (descarga ? ' · semana de descarga' : '') },
+    { day:'Mar', type:'bike',  label:'Ciclismo',          detail: bikeTue },
+    { day:'Mié', type:'swim',  label:'Natación + fuerza', detail: wedDetail },
+    { day:'Jue', type:'swim',  label: thuLabel,           detail: thuDetail },
+    { day:'Vie', type:'rest',  label:'Descanso',          detail:'Movilidad suave si quieres' },
+    { day:'Sáb', type:'brick', label: week === 15 ? '🧱 SIMULACIÓN' : '🧱 Brick', detail: brickSat },
+    { day:'Dom', type:'run',   label:'Carrera larga',     detail: runSun },
+  ];
+}
+
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function weekDateRange(week) {
+  const start = new Date(plan().start.getTime() + (week - 1) * 7 * 24 * 60 * 60 * 1000);
+  const end = new Date(start.getTime() + 6 * 24 * 60 * 60 * 1000);
+  const fmt = d => `${d.getDate()} ${MESES[d.getMonth()]}`;
+  return `${fmt(start)} – ${fmt(end)}`;
+}
+
+function renderPhasePills() {
+  const p = plan();
+  const colors = ['var(--water)','var(--run)','var(--bike)','var(--gold)','var(--water)'];
+  const barClasses = ['p1-color','p2-color','p3-color','p4-color','p1-color'];
+  document.getElementById('phase-pills').innerHTML = p.phases.map((ph, i) => `
+    <div class="phase-pill">
+      <div class="phase-pill-num">Fase 0${i + 1}</div>
+      <div class="phase-pill-name" style="color:${colors[i]}">${ph.name}</div>
+      <div class="phase-pill-period">${p.phasePeriods[i]}</div>
+      <div class="phase-pill-bar"><div class="phase-pill-fill ${barClasses[i]}" id="bar-p${i + 1}" style="width:0%"></div></div>
+    </div>`).join('');
+}
+
+function applyPlanUI() {
+  const p = plan();
+  document.querySelectorAll('.plan-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.plan === activePlan);
+  });
+  document.getElementById('hero-title').innerHTML = p.heroTitle;
+  document.getElementById('hero-sub').textContent = p.heroSub;
+  document.getElementById('hero-badges').innerHTML = p.heroBadges;
+  document.getElementById('course-callout').innerHTML = p.callout;
+  document.getElementById('plan-header-sub').textContent = p.planHeaderSub;
+  document.getElementById('plan-monterrey').style.display = activePlan === 'monterrey' ? 'block' : 'none';
+  document.getElementById('plan-cabos').style.display = activePlan === 'cabos' ? 'block' : 'none';
+  renderPhasePills();
+}
+
+function switchPlan(name) {
+  if (!PLANS[name] || name === activePlan) return;
+  currentWeekByPlan[activePlan] = currentWeek;
+  activePlan = name;
+  try { localStorage.setItem('im_active_plan', name); } catch {}
+  currentWeek = currentWeekByPlan[name] || todayWeek();
+  applyPlanUI();
+  updateProgress();
+  renderWeek(currentWeek);
+  renderGym();
+}
+
 // ── GYM DATA ──
 const gymRoutine = [
   { day:'A', name:'Sentadilla goblet',              detail:'3×12' },
@@ -859,7 +1137,7 @@ const gymRoutine = [
   { day:'B', name:'Face pull (banda o polea)',       detail:'3×15' },
 ];
 
-function gymKey(week, idx) { return `im_gym_w${week}_${idx}`; }
+function gymKey(week, idx) { return `im_${plan().keyPrefix}gym_w${week}_${idx}`; }
 function isGymDone(week, idx) {
   try { return localStorage.getItem(gymKey(week, idx)) === '1'; } catch { return false; }
 }
@@ -870,7 +1148,7 @@ function setGymDone(week, idx, val) {
 function renderGym() {
   const week = todayWeek();
   const ph = getPhaseForWeek(week);
-  document.getElementById('gym-week-label').textContent = `Semana ${week} · Fase ${ph+1} — ${phases[ph].name}`;
+  document.getElementById('gym-week-label').textContent = `Semana ${week} · Fase ${ph+1} — ${plan().phases[ph].name}`;
 
   ['A', 'B'].forEach(dayKey => {
     const container = document.getElementById('gym-day-' + dayKey);
@@ -992,15 +1270,16 @@ document.getElementById('meal-text-input').addEventListener('keydown', e => {
 
 // ── STATE ──
 let currentWeek = 1;
+let currentWeekByPlan = {};
 
 function todayWeek() {
   const now = new Date();
-  const diff = Math.floor((now - PLAN_START) / (7 * 24 * 60 * 60 * 1000));
-  return Math.max(1, Math.min(TOTAL_WEEKS, diff + 1));
+  const diff = Math.floor((now - plan().start) / (7 * 24 * 60 * 60 * 1000));
+  return Math.max(1, Math.min(plan().totalWeeks, diff + 1));
 }
 
 // ── STORAGE ──
-function storageKey(week, idx) { return `im_w${week}_s${idx}`; }
+function storageKey(week, idx) { return `im_${plan().keyPrefix}w${week}_s${idx}`; }
 
 function isDone(week, idx) {
   try { return localStorage.getItem(storageKey(week, idx)) === '1'; } catch { return false; }
@@ -1012,7 +1291,7 @@ function setDone(week, idx, val) {
 // ── PROGRESS ──
 function calcProgress() {
   let total = 0, done = 0;
-  for (let w = 1; w <= TOTAL_WEEKS; w++) {
+  for (let w = 1; w <= plan().totalWeeks; w++) {
     const sessions = getSessionsForWeek(w);
     sessions.forEach((s, i) => {
       if (s.type !== 'rest') { total++; if (isDone(w, i)) done++; }
@@ -1033,30 +1312,37 @@ function updateProgress() {
 
   const tw = todayWeek();
   const ph = getPhaseForWeek(tw);
-  document.getElementById('progress-subtitle').textContent =
-    `Semana ${tw} de ${TOTAL_WEEKS} · Fase ${ph+1}: ${phases[ph].name}`;
+  let subtitle = `Semana ${tw} de ${plan().totalWeeks} · Fase ${ph+1}: ${plan().phases[ph].name}`;
+  if (plan().raceDate) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const days = Math.round((plan().raceDate - today) / (24 * 60 * 60 * 1000));
+    if (days > 1) subtitle += ` · faltan ${days} días para la carrera`;
+    else if (days === 1) subtitle += ' · ¡mañana es la carrera!';
+    else if (days === 0) subtitle += ' · ¡hoy es la carrera! 🏁';
+  }
+  document.getElementById('progress-subtitle').textContent = subtitle;
 
   // Phase bars
-  const bounds = [[1,8],[9,20],[21,28],[29,36]];
-  ['p1','p2','p3','p4'].forEach((id, pi) => {
-    const [start, end] = bounds[pi];
+  plan().bounds.forEach(([start, end], pi) => {
     let pd = 0, pt = 0;
     for (let w = start; w <= end; w++) {
       getSessionsForWeek(w).forEach((s, i) => {
         if (s.type !== 'rest') { pt++; if (isDone(w, i)) pd++; }
       });
     }
-    document.getElementById('bar-' + id).style.width = (pt ? Math.round(pd/pt*100) : 0) + '%';
+    const bar = document.getElementById('bar-p' + (pi + 1));
+    if (bar) bar.style.width = (pt ? Math.round(pd/pt*100) : 0) + '%';
   });
 }
 
 // ── WEEK VIEW ──
 function renderWeek(week) {
   currentWeek = week;
+  currentWeekByPlan[activePlan] = week;
   const ph = getPhaseForWeek(week);
   document.getElementById('week-label').textContent = `Semana ${week}`;
-  document.getElementById('week-phase-tag').textContent = `Fase ${ph+1} — ${phases[ph].name}`;
-  document.getElementById('week-summary').innerHTML = `<b>Esta semana:</b> ${phases[ph].summary}`;
+  document.getElementById('week-phase-tag').textContent = `Fase ${ph+1} — ${plan().phases[ph].name} · ${weekDateRange(week)}`;
+  document.getElementById('week-summary').innerHTML = `<b>Esta semana:</b> ${plan().phases[ph].summary}`;
 
   const sessions = getSessionsForWeek(week);
   const container = document.getElementById('sessions-container');
@@ -1092,7 +1378,7 @@ function renderWeek(week) {
   });
 
   document.getElementById('prev-week').disabled = week <= 1;
-  document.getElementById('next-week').disabled = week >= TOTAL_WEEKS;
+  document.getElementById('next-week').disabled = week >= plan().totalWeeks;
 }
 
 // ── NAV ──
@@ -1119,7 +1405,7 @@ document.getElementById('prev-week').addEventListener('click', () => {
   if (currentWeek > 1) renderWeek(currentWeek - 1);
 });
 document.getElementById('next-week').addEventListener('click', () => {
-  if (currentWeek < TOTAL_WEEKS) renderWeek(currentWeek + 1);
+  if (currentWeek < plan().totalWeeks) renderWeek(currentWeek + 1);
 });
 
 // ── PWA INSTALL ──
@@ -1146,7 +1432,12 @@ if ('serviceWorker' in navigator) {
 }
 
 // ── INIT ──
+document.querySelectorAll('.plan-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchPlan(btn.dataset.plan));
+});
+applyPlanUI();
 currentWeek = todayWeek();
+currentWeekByPlan[activePlan] = currentWeek;
 showPage('progress');
 </script>
 </body>
