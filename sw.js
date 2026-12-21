@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ironman-luna-v4';
+const CACHE_NAME = 'ironman-luna-v5';
 const ASSETS = [
   './',
   './index.html',
